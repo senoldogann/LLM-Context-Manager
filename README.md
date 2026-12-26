@@ -24,9 +24,9 @@ English | [Turkce](./README.tr.md)
 > every graph answer from 0.25 s after a save on matched the edit; in the
 > sub-250 ms window before the watcher applied the event, 6 of 126 probes
 > returned the pre-edit answer still labeled `fresh`, and 4 more a partial or
-> empty one ([benchmarks/](./benchmarks/README.md)). Since 0.5.0, the files on
-> disk are compared with the index before a read is reported `fresh`, so a save
-> the watcher has not delivered yet is caught
+> empty one ([benchmarks/](./benchmarks/README.md)). Since 0.5.0, a read that
+> finds no refresh pending also compares the files on disk with the index before
+> answering, so a save the watcher has not delivered yet is picked up
 > ([follow-up](./benchmarks/results/freshness-followup-20261003/report.md),
 > commit `fb0ecd4`; the L1 benchmark has not been re-run).
 
@@ -61,9 +61,9 @@ edit:
   server already holds in memory (median ~0.6 s on Django 5.1, graph only).
 - **Says when it is not watching:** with auto-refresh off, responses say
   `auto-refresh off · indexed Xs ago`. With auto-refresh on (0.5.0 and later), a
-  read is reported `fresh` only after the files on disk have been checked against
-  the index; work still unfinished when the read's wait budget ends is labelled
-  `stale`.
+  read that finds no refresh pending also checks the files on disk. A read whose
+  wait budget runs out on a running refresh skips that check, so `fresh` is not
+  an unconditional guarantee.
 - **Never half-built:** each index is built as a new generation and activated
   atomically; a failed or interrupted run leaves the previous graph serving.
 

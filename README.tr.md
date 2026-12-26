@@ -25,9 +25,9 @@
 > düzenlemeyle uyuştu; izleyicinin olayı uygulamasından önceki 250 ms altı
 > pencerede 126 probun 6'sı hâlâ `fresh` etiketli düzenleme öncesi cevabı, 4'ü
 > de kısmi ya da boş bir cevap döndürdü ([benchmarks/](./benchmarks/README.md)).
-> 0.5.0'dan itibaren bir okuma `fresh` diye bildirilmeden önce diskteki
-> dosyalar indeksle karşılaştırılıyor; izleyicinin henüz iletmediği bir kayıt da
-> yakalanıyor
+> 0.5.0'dan itibaren bekleyen bir yenileme bulmayan okuma, cevap vermeden önce
+> diskteki dosyaları da indeksle karşılaştırıyor; izleyicinin henüz iletmediği
+> bir kayıt da yakalanıyor
 > ([takip raporu](./benchmarks/results/freshness-followup-20261003/report.md),
 > commit `fb0ecd4`; L1 benchmark yeniden çalıştırılmadı).
 
@@ -63,9 +63,9 @@ güncel tutar:
   bellekte tuttuğu indekse uygular (Django 5.1'de medyan ~0,6 sn, yalnız graf).
 - **İzlemediğinde söyler:** otomatik yenileme kapalıyken yanıtlar
   `auto-refresh off · indexed Xs ago` der. Otomatik yenileme açıkken (0.5.0 ve
-  sonrası) bir okuma ancak diskteki dosyalar indeksle karşılaştırıldıktan sonra
-  `fresh` diye bildirilir; okumanın bekleme süresi dolduğunda bitmemiş iş
-  `stale` olarak etiketlenir.
+  sonrası) bekleyen bir yenileme bulmayan okuma diskteki dosyaları da kontrol
+  eder. Yenileme sürerken bekleme süresi dolan okuma bu kontrolü atlar; bu yüzden
+  `fresh` koşulsuz bir garanti değildir.
 - **Asla yarım değil:** her indeks yeni bir generation olarak kurulur ve atomik
   olarak etkinleştirilir; başarısız ya da yarıda kesilen bir çalıştırma önceki
   grafı hizmette bırakır.
