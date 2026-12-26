@@ -19,12 +19,17 @@
 > release derleme, embedder kapalı). Sorgu yanıtları indeksin durumuyla başlar
 > (`fresh`, kaydedilmiş bir değişiklik beklerken `stale · …` ya da
 > `auto-refresh off · indexed Xs ago`) ve başarısız bir yeniden indeksleme son
-> sağlam grafın yerini asla almaz. Ön-kayıtlı L1 tazelik benchmark'ında (Flask
-> 3.0.3 ve Django 5.1'de tek fonksiyonluk düzenlemeler, sabit zamanlı problar)
-> kayıttan 0,25 sn sonrasından itibaren her graf cevabı düzenlemeyle uyuştu;
-> izleyicinin olayı uygulamasından önceki 250 ms altı pencerede 126 probun 6'sı
-> hâlâ `fresh` etiketli düzenleme öncesi cevabı, 4'ü de kısmi ya da boş bir
-> cevap döndürdü ([benchmarks/](./benchmarks/README.md)).
+> sağlam grafın yerini asla almaz. Ön-kayıtlı L1 tazelik benchmark'ında
+> (ccm 0.3.13; Flask 3.0.3 ve Django 5.1'de tek fonksiyonluk düzenlemeler, sabit
+> zamanlı problar) kayıttan 0,25 sn sonrasından itibaren her graf cevabı
+> düzenlemeyle uyuştu; izleyicinin olayı uygulamasından önceki 250 ms altı
+> pencerede 126 probun 6'sı hâlâ `fresh` etiketli düzenleme öncesi cevabı, 4'ü
+> de kısmi ya da boş bir cevap döndürdü ([benchmarks/](./benchmarks/README.md)).
+> 0.5.0'dan itibaren bekleyen bir yenileme bulmayan okuma, cevap vermeden önce
+> diskteki dosyaları da indeksle karşılaştırıyor; izleyicinin henüz iletmediği
+> bir kayıt da yakalanıyor
+> ([takip raporu](./benchmarks/results/freshness-followup-20261003/report.md),
+> commit `fb0ecd4`; L1 benchmark yeniden çalıştırılmadı).
 
 > **Durum:** arama kalitesi için 35 görevlik bir pilot benchmark var. Flask ve
 > Django üzerinde 24 sabit soruluk, LLM kullanmayan benchmark'ta 0.4.0 araçları
@@ -57,8 +62,10 @@ güncel tutar:
 - **Kayıttan sonra taze:** bir dosya izleyicisi değişiklikleri MCP sunucusunun
   bellekte tuttuğu indekse uygular (Django 5.1'de medyan ~0,6 sn, yalnız graf).
 - **İzlemediğinde söyler:** otomatik yenileme kapalıyken yanıtlar
-  `auto-refresh off · indexed Xs ago` der. Otomatik yenileme açıkken durum
-  satırı yukarıdaki 250 ms altı pencereyi henüz kapsamıyor.
+  `auto-refresh off · indexed Xs ago` der. Otomatik yenileme açıkken (0.5.0 ve
+  sonrası) bekleyen bir yenileme bulmayan okuma diskteki dosyaları da kontrol
+  eder. Yenileme sürerken bekleme süresi dolan okuma bu kontrolü atlar; bu yüzden
+  `fresh` koşulsuz bir garanti değildir.
 - **Asla yarım değil:** her indeks yeni bir generation olarak kurulur ve atomik
   olarak etkinleştirilir; başarısız ya da yarıda kesilen bir çalıştırma önceki
   grafı hizmette bırakır.
